@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>우리 가족 2026 목표</title>
+    
+    <meta property="og:title" content="2026 우리 가족 믿음의 경주 🏃‍♂️">
+    <meta property="og:description" content="말씀, 결단, 그리고 사랑으로 하나되는 공간">
+    <meta property="og:image" content="https://emojigraph.org/media/apple/church_26ea.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="logo-circle">⛪️</div>
+        <h1>FAMILY<br>GOALS<br><span style="font-size:1rem; font-weight:400; color:#64748b;">2026</span></h1>
+        <p id="error-msg" style="margin-top:20px; font-size:0.8rem; color:red;"></p>
+    </div>
+
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="margin-top:0;">2026 Start!</h2>
+            <p style="font-size:0.85rem; color:#64748b; margin-bottom:20px;">새로운 마음으로 등록해주세요</p>
+            <div id="login-grid" class="grid-container"></div>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <header class="glass-header">
+            <div class="header-content">
+                <span style="font-size:1.2rem; font-weight:bold;">
+                    Hi, <b id="user-name">User</b>
+                    <button class="text-btn" onclick="window.editProfile()" style="margin-left:5px; font-size:1rem; padding:5px;">⚙️</button>
+                </span>
+                <div class="header-actions">
+                    <button class="round-btn" onclick="alert('알람 기능은 모바일 브라우저 정책상 앱을 켜두어야 울립니다.')">🔔</button>
+                    <button class="round-btn" onclick="window.logoutAction()">🚪</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <div class="verse-card">
+                <div class="verse-badge">오늘의 말씀</div>
+                <button class="verse-edit-btn" onclick="window.editVerse()"><i class="fas fa-pen"></i></button>
+                <p id="verse-text" style="font-weight:500;">Loading...</p>
+                <p id="verse-ref" style="text-align:right; font-size:0.8rem; margin-top:5px; opacity:0.9;"></p>
+            </div>
+
+            <div id="page-resolution" class="page active">
+                <div class="section-header"><span class="title">My Goals</span></div>
+                <div class="input-pill">
+                    <input type="text" id="input-resolution" placeholder="목표 입력 (예: 매일 운동하기)">
+                    <button onclick="window.addItem()" class="add-circle-btn">+</button>
+                </div>
+                <ul id="list-resolution" style="padding:0;"></ul>
+                
+                <div class="section-header" style="margin-top:30px;"><span class="title">Family Goals</span></div>
+                <div id="family-goals-container"></div>
+                <div class="section-header"><span class="title">Family Chat</span></div>
+                <div class="chat-container">
+                    <ul id="msg-list" style="padding:0; margin:0; list-style:none;"></ul>
+                    <div class="input-pill small" style="margin-top:10px; padding-left:15px;">
+                        <input type="text" id="input-msg" placeholder="응원의 한마디...">
+                        <button onclick="window.sendMsg()" class="send-btn">전송</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-bible" class="page hidden">
+                <div class="bible-stat-row">
+                    <div class="bible-stat-box"><span class="bs-label">오늘 읽음</span><span class="bs-val today" id="bible-today-count">0장</span></div>
+                    <div class="bible-stat-box"><span class="bs-label">올해 누적</span><span class="bs-val" id="bible-year-count">0장</span></div>
+                </div>
+                <div id="bible-main-view">
+                    <div class="bible-card old" onclick="window.showBibleBooks('old')">
+                        <div class="card-icon">📜</div><div><h3>구약 (Old)</h3><p>39권</p></div>
+                    </div>
+                    <div class="bible-card new" onclick="window.showBibleBooks('new')">
+                        <div class="card-icon">✝️</div><div><h3>신약 (New)</h3><p>27권</p></div>
+                    </div>
+                </div>
+                <div id="bible-books-view" class="hidden-view">
+                    <button onclick="window.showBibleMain()" style="background:none; border:none; margin-bottom:10px;">← 뒤로</button>
+                    <h3 id="bible-testament-title" class="section-header title" style="margin-bottom:15px;"></h3>
+                    <div id="bible-books-grid" class="grid-books"></div>
+                </div>
+                <div id="bible-chapters-view" class="hidden-view">
+                    <button onclick="window.backToBooks()" style="background:none; border:none; margin-bottom:10px;">← 목록</button>
+                    <div class="chapter-header-row">
+                        <h3 id="bible-book-title" class="section-header title" style="margin:0;"></h3>
+                        <div class="chapter-tools">
+                            <button class="text-btn" onclick="window.controlAll(true)">전체선택</button>
+                            <button class="text-btn" onclick="window.controlAll(false)">해제</button>
+                        </div>
+                    </div>
+                    <button id="btn-finish-book" onclick="window.finishBookAndReset()" class="finish-pill-btn disabled">이 책 완독하기 🎉</button>
+                    <div id="bible-chapters-grid" class="grid-chapters"></div>
+                </div>
+            </div>
+
+            <div id="page-stats" class="page hidden">
+                <div class="period-card" onclick="window.manageSeason()">
+                    <div style="font-size:0.8rem; opacity:0.9;">🏆 결단서 시즌</div>
+                    <div id="period-display" style="font-size:1.1rem; font-weight:700;">설정 필요</div>
+                </div>
+
+                <div class="section-header"><span class="title">가족 랭킹</span></div>
+                <div class="ranking-container">
+                    <div class="ranking-box"><div class="ranking-title">📝 결단서 (시즌)</div><div id="rank-resolution"></div></div>
+                    <div class="ranking-box"><div class="ranking-title">📖 성경 (이번주)</div><div id="rank-bible"></div></div>
+                </div>
+
+                <div class="section-header"><span class="title">나의 대시보드</span></div>
+                <div class="dashboard-row">
+                    <div class="dash-card">
+                        <div class="donut-container">
+                            <svg class="donut-svg" viewBox="0 0 100 100"><circle class="donut-bg" cx="50" cy="50" r="40" /><circle class="donut-fill" id="donut-fill" cx="50" cy="50" r="40" /></svg>
+                            <div class="donut-text" id="dash-rate">0%</div>
+                        </div>
+                        <div class="dash-label">오늘 달성률</div>
+                    </div>
+                    <div class="dash-card">
+                        <i class="fas fa-fire streak-icon" id="streak-icon"></i>
+                        <div class="streak-count" id="dash-streak">0일</div>
+                        <div class="dash-label" id="streak-label">연속 성공</div>
+                    </div>
+                </div>
+
+                <div class="dash-card" style="align-items:flex-start; margin-bottom:12px;">
+                    <div style="width:100%; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span style="font-weight:bold;">📅 오늘 목표</span><span class="check-pill" id="today-status">0/0 완료</span>
+                    </div>
+                    <div id="today-task-list" style="width:100%;"></div>
+                </div>
+
+                <div class="dash-card" style="align-items:flex-start; margin-bottom:12px;">
+                    <div style="font-weight:bold; width:100%;">📖 현재 읽는 중</div>
+                    <div class="bible-progress-container">
+                        <span class="bible-book-name" id="current-book-name">없음</span>
+                        <div class="progress-track"><div class="progress-fill" id="bible-progress-bar"></div></div>
+                        <span class="bible-percent" id="bible-book-percent">0%</span>
+                    </div>
+                </div>
+
+                <div class="dash-card" style="align-items:flex-start; margin-bottom:12px;">
+                    <div style="font-weight:bold; width:100%;">🎢 지난 7일 활동량</div>
+                    <div class="weekly-graph" id="weekly-graph"></div>
+                </div>
+
+                <div class="accordion-header" onclick="window.toggleAccordion('acc-fame', this)">
+                    <span class="title">👑 명예의 전당</span><i class="fas fa-chevron-down accordion-icon"></i>
+                </div>
+                <div id="acc-fame" class="accordion-content hidden">
+                    <div class="stat-card" id="hall-of-fame-list"></div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="window.goTab('resolution', this)">
+                <i class="fas fa-list-check" style="font-size:1.4rem; margin-bottom:4px;"></i><span style="font-size:0.7rem;">목표</span>
+            </button>
+            <button class="nav-item" onclick="window.goTab('bible', this)">
+                <i class="fas fa-book-open" style="font-size:1.4rem; margin-bottom:4px;"></i><span style="font-size:0.7rem;">성경</span>
+            </button>
+            <button class="nav-item" onclick="window.goTab('stats', this)">
+                <i class="fas fa-chart-pie" style="font-size:1.4rem; margin-bottom:4px;"></i><span style="font-size:0.7rem;">대시보드</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
