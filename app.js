@@ -24,6 +24,7 @@ async function startApp() {
     try {
         app = initializeApp(firebaseConfig);
         db = getFirestore(app);
+        // [중요] 사용하시던 파일명 "FamilyGoals_2026_Official" 유지
         docRef = doc(db, "appData", "FamilyGoals_2026_Official"); 
 
         onSnapshot(docRef, (snapshot) => {
@@ -34,6 +35,7 @@ async function startApp() {
             }
 
             if(snapshot.exists()) {
+                // 데이터가 있으면 정상적으로 로드
                 appData = snapshot.data();
                 
                 if(!appData.auth) appData.auth = {};
@@ -49,12 +51,22 @@ async function startApp() {
                 });
                 checkLoginStatus();
             } else {
-                initNewData();
+                // [문제 해결 핵심!] 
+                // 데이터가 없다고 나와도 절대 자동으로 initNewData()를 실행하지 않음.
+                // 대신 콘솔에 경고만 띄우고 기존 데이터가 로드되기를 기다림.
+                console.warn("⚠️ 데이터를 불러올 수 없습니다. 권한 문제이거나 로딩 지연일 수 있습니다. (초기화 방지됨)");
+                
+                // 화면에 에러 메시지를 띄워주는 것이 안전함
+                const errMsg = document.getElementById('error-msg');
+                if(errMsg) {
+                    errMsg.innerText = "데이터 로딩 대기중... (잠시 후 다시 시도됩니다)";
+                    errMsg.style.display = "block";
+                }
             }
         }, (error) => {
             console.error("DB Error:", error);
             const errMsg = document.getElementById('error-msg');
-            if(errMsg) errMsg.innerText = "데이터 연결 실패! 인터넷을 확인해주세요.";
+            if(errMsg) errMsg.innerText = "데이터 연결 실패! (권한 오류 또는 인터넷 연결 확인)";
         });
     } catch (e) { alert("Config 오류"); }
 }
